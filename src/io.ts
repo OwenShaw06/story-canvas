@@ -1,5 +1,6 @@
 import { SCHEMA_VERSION, type Project } from './model';
 import { normalizeProject } from './migrate';
+import { structureMarkdown } from './structure';
 
 // JSON export/import (requirement D2). Exports carry a schemaVersion so later
 // versions can migrate older files, and embed images so a backup is complete.
@@ -11,6 +12,9 @@ export type ExportFile = {
   project: Project;
   /** Image id → data URL. */
   images?: Record<string, string>;
+  /** The structure checklist as Markdown, for apps that read the file but not
+   * the checklist's question set (Margin's story bible import). Ignored on import. */
+  structureText?: string;
 };
 
 export function exportProject(p: Project, images: Record<string, string> = {}): string {
@@ -21,6 +25,8 @@ export function exportProject(p: Project, images: Record<string, string> = {}): 
     project: p,
     ...(Object.keys(images).length ? { images } : {}),
   };
+  const structure = p.structure && structureMarkdown(p.structure, p.name);
+  if (structure) file.structureText = structure;
   return JSON.stringify(file);
 }
 
