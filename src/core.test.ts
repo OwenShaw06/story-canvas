@@ -335,6 +335,13 @@ describe('story structure', () => {
     expect(md).toContain('## Science fiction');
     expect(structureMarkdown(emptyStructure(), 'X')).toBeNull();
   });
+
+  it('rides along in the JSON export for Margin', () => {
+    const p = newProject('Floral Book');
+    expect(JSON.parse(exportProject(p)).structureText).toBeUndefined();
+    p.structure.answers['core1.pitch'] = 'When a breeder…';
+    expect(JSON.parse(exportProject(p)).structureText).toContain('**One-line pitch:** When a breeder…');
+  });
 });
 
 describe('export / import', () => {
